@@ -1,0 +1,55 @@
+name: NekoSatsu
+packages:
+  GoogleMobileAds:
+    url: https://github.com/googleads/swift-package-manager-google-mobile-ads
+    from: 11.0.0
+options:
+  bundleIdPrefix: com.tokyonasu
+  deploymentTarget:
+    iOS: "16.0"
+  defaultConfig: Release
+
+configs:
+  Debug: debug
+  Release: release
+
+targets:
+  NekoSatsu:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: NekoSatsu
+        excludes:
+          - Info.plist
+    dependencies:
+      - package: GoogleMobileAds
+        product: GoogleMobileAds
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tokyonasu.NekoSatsu
+        MARKETING_VERSION: 1.0
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_PREVIEWS: YES
+        GENERATE_INFOPLIST_FILE: YES
+        DEVELOPMENT_TEAM: 83VGKGSQUH
+        CODE_SIGN_STYLE: Automatic
+    info:
+      path: NekoSatsu/Info.plist
+      properties:
+        CFBundleName: NekoSatsu
+        CFBundleDisplayName: NekoSatsu
+        CFBundleIconName: AppIcon
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSCameraUsageDescription: "Take silent photos of your sleeping cat"
+        NSPhotoLibraryAddUsageDescription: "Save photos to your library"
+        NSUserTrackingUsageDescription: "Used for personalized ads"
+        GADApplicationIdentifier: "ca-app-pub-9404799280370656~7448868926"

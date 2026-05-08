@@ -1,0 +1,7 @@
+{
+  "tool_name": "Bash",
+  "tool_input_preview": "{\"command\":\"python upload_screenshots.py\",\"description\":\"Upload MenNavi screenshots to ASC\"}",
+  "error": "Exit code 2\nC:\\Users\\Windows\\AppData\\Local\\Programs\\Python\\Python311\\python.exe: can't open file 'C:\\\\Users\\\\Windows\\\\NekoSatsu\\\\upload_screenshots.py': [Errno 2] No such file or directory",
+  "timestamp": "2026-05-08T09:41:20.150Z",
+  "retry_count": 1
+}
