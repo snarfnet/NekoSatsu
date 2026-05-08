@@ -7,35 +7,36 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
-            AppTheme.darkBg.ignoresSafeArea()
+            AppTheme.backgroundGradient.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                // Top ad banner
                 BannerAdView(adUnitID: "ca-app-pub-9404799280370656/9016111786")
                     .frame(height: 50)
+                    .background(AppTheme.midnight)
 
-                // Top HUD bar
-                HUDBarView(photoCount: camera.photoCount, zoom: camera.currentZoom)
+                HUDBarView(photoCount: camera.photoCount, zoom: camera.currentZoom, isReady: camera.isCameraReady)
 
-                // Camera preview
                 ZStack {
                     CameraPreviewView(session: camera.session)
                         .ignoresSafeArea(edges: .horizontal)
 
-                    // Night vision scanline overlay
+                    Image("neko-hud")
+                        .resizable()
+                        .scaledToFill()
+                        .opacity(camera.isCameraReady ? 0 : 0.55)
+                        .allowsHitTesting(false)
+
+                    QuietVignette()
                     ScanlineOverlay()
-
-                    // Corner brackets (spy targeting)
                     TargetBrackets()
+                    CalmMeter(photoCount: camera.photoCount)
 
-                    // Silent flash
                     if camera.showFlash {
-                        AppTheme.neonGreen.opacity(0.3)
+                        AppTheme.mint.opacity(0.24)
                             .ignoresSafeArea()
                             .transition(.opacity)
                     }
 
-                    // Zoom gesture
                     Color.clear
                         .contentShape(Rectangle())
                         .gesture(
@@ -45,16 +46,17 @@ struct ContentView: View {
                                 }
                         )
                 }
+                .overlay(alignment: .topLeading) {
+                    CameraHintCard()
+                        .padding(.top, 14)
+                        .padding(.leading, 16)
+                }
 
-                // Bottom controls
-                ControlBarView(
-                    camera: camera,
-                    showLastPhoto: $showLastPhoto
-                )
+                ControlBarView(camera: camera, showLastPhoto: $showLastPhoto, interstitialAd: interstitialAd)
 
-                // Bottom ad banner
                 BannerAdView(adUnitID: "ca-app-pub-9404799280370656/9488708900")
                     .frame(height: 50)
+                    .background(AppTheme.midnight)
             }
         }
         .onAppear {
@@ -68,57 +70,85 @@ struct ContentView: View {
     }
 }
 
-// MARK: - HUD Bar
 struct HUDBarView: View {
     let photoCount: Int
     let zoom: CGFloat
+    let isReady: Bool
 
     var body: some View {
-        HStack {
-            // Status indicator
-            HStack(spacing: 6) {
+        HStack(spacing: 12) {
+            HStack(spacing: 7) {
                 Circle()
-                    .fill(AppTheme.neonGreen)
+                    .fill(isReady ? AppTheme.mint : AppTheme.amber)
                     .frame(width: 8, height: 8)
-                Text("STEALTH MODE")
-                    .font(.system(size: 11, weight: .bold, design: .monospaced))
-                    .foregroundColor(AppTheme.neonGreen)
+                    .shadow(color: isReady ? AppTheme.mint : AppTheme.amber, radius: 6)
+                Text(isReady ? "SILENT READY" : "CAMERA WAKING")
+                    .font(.system(size: 11, weight: .black, design: .monospaced))
+                    .foregroundColor(isReady ? AppTheme.mint : AppTheme.amber)
             }
 
             Spacer()
 
-            Text("\(String(format: "%.1f", zoom))x")
-                .font(.system(size: 12, weight: .medium, design: .monospaced))
+            Label("\(String(format: "%.1f", zoom))x", systemImage: "scope")
+                .font(.system(size: 12, weight: .bold, design: .monospaced))
                 .foregroundColor(AppTheme.textSecondary)
 
             Spacer()
 
-            HStack(spacing: 4) {
-                Image(systemName: "photo.fill")
-                    .font(.system(size: 10))
-                Text("\(photoCount)")
-                    .font(.system(size: 12, weight: .bold, design: .monospaced))
-            }
-            .foregroundColor(AppTheme.neonGreen)
+            Label("\(photoCount)", systemImage: "photo.fill")
+                .font(.system(size: 12, weight: .black, design: .monospaced))
+                .foregroundColor(AppTheme.mint)
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        .background(AppTheme.cardBg)
+        .padding(.vertical, 10)
+        .background(.ultraThinMaterial)
+        .overlay(Rectangle().fill(AppTheme.border).frame(height: 1), alignment: .bottom)
     }
 }
 
-// MARK: - Scanline Overlay
+struct CameraHintCard: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label("ねこを起こさない撮影", systemImage: "moon.zzz.fill")
+                .font(.system(size: 13, weight: .black, design: .rounded))
+                .foregroundColor(AppTheme.textPrimary)
+            Text("シャッター音なし / フラッシュなし")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundColor(AppTheme.textSecondary)
+        }
+        .padding(.horizontal, 13)
+        .padding(.vertical, 11)
+        .background(AppTheme.panel.opacity(0.72))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(AppTheme.border, lineWidth: 1))
+    }
+}
+
+struct QuietVignette: View {
+    var body: some View {
+        LinearGradient(
+            colors: [.black.opacity(0.35), .clear, .black.opacity(0.55)],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+        .allowsHitTesting(false)
+    }
+}
+
 struct ScanlineOverlay: View {
     @State private var offset: CGFloat = 0
 
     var body: some View {
         GeometryReader { geo in
             Rectangle()
-                .fill(AppTheme.scanLine)
+                .fill(
+                    LinearGradient(colors: [.clear, AppTheme.scanLine, .clear], startPoint: .leading, endPoint: .trailing)
+                )
                 .frame(height: 2)
+                .shadow(color: AppTheme.mint.opacity(0.5), radius: 8)
                 .offset(y: offset)
                 .onAppear {
-                    withAnimation(.linear(duration: 3).repeatForever(autoreverses: false)) {
+                    withAnimation(.linear(duration: 3.2).repeatForever(autoreverses: false)) {
                         offset = geo.size.height
                     }
                 }
@@ -127,29 +157,20 @@ struct ScanlineOverlay: View {
     }
 }
 
-// MARK: - Target Brackets
 struct TargetBrackets: View {
     var body: some View {
         GeometryReader { geo in
-            let size: CGFloat = 40
-            let pad: CGFloat = 24
-            let color = AppTheme.neonGreen.opacity(0.6)
+            let size: CGFloat = 54
+            let pad: CGFloat = 26
 
-            // Top-left
             BracketCorner(rotation: 0)
-                .position(x: pad + size/2, y: pad + size/2)
-
-            // Top-right
+                .position(x: pad + size / 2, y: pad + size / 2)
             BracketCorner(rotation: 90)
-                .position(x: geo.size.width - pad - size/2, y: pad + size/2)
-
-            // Bottom-left
+                .position(x: geo.size.width - pad - size / 2, y: pad + size / 2)
             BracketCorner(rotation: 270)
-                .position(x: pad + size/2, y: geo.size.height - pad - size/2)
-
-            // Bottom-right
+                .position(x: pad + size / 2, y: geo.size.height - pad - size / 2)
             BracketCorner(rotation: 180)
-                .position(x: geo.size.width - pad - size/2, y: geo.size.height - pad - size/2)
+                .position(x: geo.size.width - pad - size / 2, y: geo.size.height - pad - size / 2)
         }
         .allowsHitTesting(false)
     }
@@ -160,24 +181,53 @@ struct BracketCorner: View {
 
     var body: some View {
         Path { path in
-            path.move(to: CGPoint(x: 0, y: 20))
+            path.move(to: CGPoint(x: 0, y: 28))
             path.addLine(to: CGPoint(x: 0, y: 0))
-            path.addLine(to: CGPoint(x: 20, y: 0))
+            path.addLine(to: CGPoint(x: 28, y: 0))
         }
-        .stroke(AppTheme.neonGreen.opacity(0.6), lineWidth: 2)
-        .frame(width: 20, height: 20)
+        .stroke(AppTheme.mint.opacity(0.78), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+        .frame(width: 28, height: 28)
+        .shadow(color: AppTheme.mint.opacity(0.45), radius: 7)
         .rotationEffect(.degrees(rotation))
     }
 }
 
-// MARK: - Control Bar
+struct CalmMeter: View {
+    let photoCount: Int
+
+    var body: some View {
+        VStack {
+            Spacer()
+            HStack {
+                Spacer()
+                VStack(spacing: 6) {
+                    Image(systemName: "pawprint.fill")
+                        .foregroundColor(AppTheme.amber)
+                    Text("静音")
+                        .font(.system(size: 11, weight: .black))
+                    Text("\(photoCount)枚")
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                }
+                .foregroundColor(AppTheme.textPrimary)
+                .padding(12)
+                .background(AppTheme.panel.opacity(0.72))
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(AppTheme.border, lineWidth: 1))
+                .padding(.trailing, 16)
+                .padding(.bottom, 18)
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
 struct ControlBarView: View {
     @ObservedObject var camera: SilentCameraManager
     @Binding var showLastPhoto: Bool
+    @ObservedObject var interstitialAd: InterstitialAdManager
 
     var body: some View {
         HStack(spacing: 0) {
-            // Last photo thumbnail
             Button {
                 if camera.lastCapturedImage != nil {
                     showLastPhoto = true
@@ -187,94 +237,95 @@ struct ControlBarView: View {
                     Image(uiImage: img)
                         .resizable()
                         .aspectRatio(contentMode: .fill)
-                        .frame(width: 48, height: 48)
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 8)
-                                .stroke(AppTheme.neonGreen.opacity(0.5), lineWidth: 1)
-                        )
+                        .frame(width: 54, height: 54)
+                        .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).stroke(AppTheme.mint.opacity(0.55), lineWidth: 1))
                 } else {
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(AppTheme.cardLight)
-                        .frame(width: 48, height: 48)
-                        .overlay(
-                            Image(systemName: "photo")
-                                .foregroundColor(AppTheme.textSecondary)
-                        )
+                    RoundedRectangle(cornerRadius: 15, style: .continuous)
+                        .fill(AppTheme.panelSoft)
+                        .frame(width: 54, height: 54)
+                        .overlay(Image(systemName: "photo.on.rectangle").foregroundColor(AppTheme.textSecondary))
                 }
             }
             .frame(maxWidth: .infinity)
 
-            // Shutter button
             Button {
+                let nextCount = camera.photoCount + 1
                 camera.capturePhoto()
-                if camera.photoCount % 5 == 0 {
+                if nextCount % 5 == 0 {
                     interstitialAd.showAd()
                 }
             } label: {
                 ZStack {
-                    // Outer ring
                     Circle()
-                        .stroke(AppTheme.neonGreen, lineWidth: 3)
-                        .frame(width: 72, height: 72)
-
-                    // Cat paw icon
+                        .fill(AppTheme.midnight)
+                        .frame(width: 84, height: 84)
+                    Circle()
+                        .stroke(LinearGradient(colors: [AppTheme.mint, AppTheme.amber], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 4)
+                        .frame(width: 78, height: 78)
                     Image(systemName: "pawprint.fill")
-                        .font(.system(size: 28))
-                        .foregroundColor(AppTheme.neonGreen)
+                        .font(.system(size: 31, weight: .black))
+                        .foregroundColor(AppTheme.mint)
                 }
+                .shadow(color: AppTheme.mint.opacity(0.24), radius: 18)
             }
             .frame(maxWidth: .infinity)
 
-            // Camera switch
             Button {
                 camera.switchCamera()
             } label: {
                 Image(systemName: "arrow.triangle.2.circlepath.camera.fill")
-                    .font(.system(size: 22))
-                    .foregroundColor(AppTheme.neonGreen)
-                    .frame(width: 48, height: 48)
-                    .background(AppTheme.cardLight)
+                    .font(.system(size: 22, weight: .bold))
+                    .foregroundColor(AppTheme.mint)
+                    .frame(width: 54, height: 54)
+                    .background(AppTheme.panelSoft)
                     .clipShape(Circle())
             }
             .frame(maxWidth: .infinity)
         }
         .padding(.vertical, 16)
-        .background(AppTheme.cardBg)
+        .background(AppTheme.panel.opacity(0.95))
+        .overlay(Rectangle().fill(AppTheme.border).frame(height: 1), alignment: .top)
     }
 }
 
-// MARK: - Photo Preview
 struct PhotoPreviewView: View {
     let image: UIImage
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ZStack {
-            AppTheme.darkBg.ignoresSafeArea()
+            AppTheme.backgroundGradient.ignoresSafeArea()
 
-            VStack {
+            VStack(spacing: 18) {
                 HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("保存した1枚")
+                            .font(.system(size: 22, weight: .black, design: .rounded))
+                            .foregroundColor(AppTheme.textPrimary)
+                        Text("ねこを起こさず撮影できました")
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundColor(AppTheme.textSecondary)
+                    }
                     Spacer()
                     Button {
                         dismiss()
                     } label: {
                         Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 28))
-                            .foregroundColor(AppTheme.neonGreen)
+                            .font(.system(size: 30))
+                            .foregroundColor(AppTheme.mint)
                     }
-                    .padding()
                 }
+                .padding()
 
                 Image(uiImage: image)
                     .resizable()
                     .aspectRatio(contentMode: .fit)
-                    .padding()
+                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(AppTheme.border, lineWidth: 1))
+                    .padding(.horizontal)
 
-                Text("MISSION CAPTURED")
-                    .font(.system(size: 14, weight: .bold, design: .monospaced))
-                    .foregroundColor(AppTheme.neonGreen)
-                    .padding(.bottom, 32)
+                Spacer()
             }
         }
     }

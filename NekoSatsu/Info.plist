@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
     <key>NSCameraUsageDescription</key>
-    <string>Take silent photos of your sleeping cat</string>
+    <string>猫を起こさず静かに撮影するためにカメラを使用します。</string>
     <key>NSPhotoLibraryAddUsageDescription</key>
-    <string>Save photos to your library</string>
+    <string>撮影した猫の写真を写真ライブラリへ保存します。</string>
     <key>NSUserTrackingUsageDescription</key>
-    <string>Used for personalized ads</string>
+    <string>広告の表示品質を改善するために使用します。</string>
     <key>GADApplicationIdentifier</key>
     <string>ca-app-pub-9404799280370656~7448868926</string>
 </dict>

@@ -1,28 +1,24 @@
 import SwiftUI
 
 enum AppTheme {
-    // Backgrounds
-    static let darkBg = Color(hex: "0A0E0A")
-    static let cardBg = Color(hex: "121A12")
-    static let cardLight = Color(hex: "1A261A")
+    static let midnight = Color(hex: "070B12")
+    static let deepNavy = Color(hex: "0B1420")
+    static let panel = Color(hex: "101C29")
+    static let panelSoft = Color(hex: "17283A")
 
-    // Spy neon green (night vision)
-    static let neonGreen = Color(hex: "39FF14")
-    static let dimGreen = Color(hex: "1B7A0A")
-    static let scanLine = Color(hex: "39FF14").opacity(0.3)
+    static let mint = Color(hex: "7AF7D0")
+    static let mintDim = Color(hex: "2DAE8B")
+    static let amber = Color(hex: "F6B85A")
+    static let moon = Color(hex: "EAF7FF")
+    static let rose = Color(hex: "FF8FA3")
 
-    // Accents
-    static let amber = Color(hex: "FFB300")
-    static let catEye = Color(hex: "FFEB3B")
-    static let danger = Color(hex: "FF1744")
-
-    // Text
-    static let textPrimary = Color(hex: "E8FFE8")
-    static let textSecondary = Color(hex: "7AAF7A")
-    static let border = Color(hex: "39FF14").opacity(0.15)
+    static let textPrimary = Color(hex: "F3FBFF")
+    static let textSecondary = Color(hex: "9BB3C5")
+    static let border = Color.white.opacity(0.10)
+    static let scanLine = Color(hex: "7AF7D0").opacity(0.22)
 
     static let backgroundGradient = LinearGradient(
-        colors: [darkBg, Color(hex: "050A05"), Color(hex: "0A120A")],
+        colors: [midnight, Color(hex: "061016"), deepNavy],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )

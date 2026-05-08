@@ -41,7 +41,7 @@ targets:
       path: NekoSatsu/Info.plist
       properties:
         CFBundleName: NekoSatsu
-        CFBundleDisplayName: NekoSatsu
+        CFBundleDisplayName: ネコサツ
         CFBundleIconName: AppIcon
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
@@ -49,7 +49,7 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
-        NSCameraUsageDescription: "Take silent photos of your sleeping cat"
-        NSPhotoLibraryAddUsageDescription: "Save photos to your library"
-        NSUserTrackingUsageDescription: "Used for personalized ads"
+        NSCameraUsageDescription: "猫を起こさず静かに撮影するためにカメラを使用します。"
+        NSPhotoLibraryAddUsageDescription: "撮影した猫の写真を写真ライブラリへ保存します。"
+        NSUserTrackingUsageDescription: "広告の表示品質を改善するために使用します。"
         GADApplicationIdentifier: "ca-app-pub-9404799280370656~7448868926"
