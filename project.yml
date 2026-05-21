@@ -1,8 +1,4 @@
 name: NekoSatsu
-packages:
-  GoogleMobileAds:
-    url: https://github.com/googleads/swift-package-manager-google-mobile-ads
-    from: 11.0.0
 options:
   bundleIdPrefix: com.tokyonasu
   deploymentTarget:
@@ -22,9 +18,6 @@ targets:
       - path: NekoSatsu
         excludes:
           - Info.plist
-    dependencies:
-      - package: GoogleMobileAds
-        product: GoogleMobileAds
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tokyonasu.NekoSatsu
@@ -51,5 +44,3 @@ targets:
           - UIInterfaceOrientationPortrait
         NSCameraUsageDescription: "猫を起こさず静かに撮影するためにカメラを使用します。"
         NSPhotoLibraryAddUsageDescription: "撮影した猫の写真を写真ライブラリへ保存します。"
-        NSUserTrackingUsageDescription: "広告の表示品質を改善するために使用します。"
-        GADApplicationIdentifier: "ca-app-pub-9404799280370656~7448868926"
